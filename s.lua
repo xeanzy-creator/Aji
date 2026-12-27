@@ -1,7 +1,12 @@
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
+
+if playerGui:FindFirstChild("TombolS") then
+	playerGui.TombolS:Destroy()
+end
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "TombolS"
@@ -18,10 +23,7 @@ tombolS.TextColor3 = Color3.fromRGB(255, 255, 255)
 tombolS.TextSize = 36
 tombolS.Font = Enum.Font.SourceSansBold
 tombolS.Parent = gui
-
-local sudut = Instance.new("UICorner")
-sudut.CornerRadius = UDim.new(0, 20)
-sudut.Parent = tombolS
+Instance.new("UICorner", tombolS).CornerRadius = UDim.new(0, 20)
 
 local tombolKunci = Instance.new("TextButton")
 tombolKunci.Size = UDim2.new(0, 80, 0, 35)
@@ -32,10 +34,7 @@ tombolKunci.TextColor3 = Color3.fromRGB(255, 255, 255)
 tombolKunci.TextSize = 16
 tombolKunci.Font = Enum.Font.SourceSansBold
 tombolKunci.Parent = gui
-
-local sudut2 = Instance.new("UICorner")
-sudut2.CornerRadius = UDim.new(0, 10)
-sudut2.Parent = tombolKunci
+Instance.new("UICorner", tombolKunci).CornerRadius = UDim.new(0, 10)
 
 local terkunci = false
 local ditekan = false
@@ -44,13 +43,8 @@ local dragStart, startPos
 
 tombolKunci.MouseButton1Click:Connect(function()
 	terkunci = not terkunci
-	if terkunci then
-		tombolKunci.Text = "🔒 Kunci"
-		tombolKunci.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
-	else
-		tombolKunci.Text = "🔓 Geser"
-		tombolKunci.BackgroundColor3 = Color3.fromRGB(0, 120, 0)
-	end
+	tombolKunci.Text = terkunci and "🔒 Kunci" or "🔓 Geser"
+	tombolKunci.BackgroundColor3 = terkunci and Color3.fromRGB(150, 0, 0) or Color3.fromRGB(0, 120, 0)
 end)
 
 tombolS.InputBegan:Connect(function(input)
@@ -82,20 +76,16 @@ UserInputService.InputEnded:Connect(function(input)
 	end
 end)
 
-while true do
-	if ditekan then
-		local character = player.Character
-		if character then
-			local humanoid = character:FindFirstChildOfClass("Humanoid")
-			local rootPart = character:FindFirstChild("HumanoidRootPart")
-			if humanoid and rootPart then
-				local arah = -rootPart.CFrame.LookVector
-				arah = Vector3.new(arah.X, 0, arah.Z)
-				if arah.Magnitude > 0 then
-					humanoid:Move(arah.Unit, false)
-				end
-			end
-		end
+RunService.RenderStepped:Connect(function(dt)
+	if not ditekan then return end
+	local character = player.Character
+	if not character then return end
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local rootPart = character:FindFirstChild("HumanoidRootPart")
+	if humanoid and rootPart then
+		local arah = -rootPart.CFrame.LookVector
+		arah = Vector3.new(arah.X, 0, arah.Z).Unit
+		local kecepatan = humanoid.WalkSpeed
+		rootPart.CFrame = rootPart.CFrame + (arah * kecepatan * dt)
 	end
-	task.wait()
-end
+end)
